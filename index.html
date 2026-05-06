@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>OIDC Lab Frontend</title>
+</head>
+<body>
+    <h1>Тестування OIDC</h1>
+    <button onclick="login()">Увійти (Login)</button>
+    <button onclick="getUserInfo()">Отримати інформацію (User Info)</button>
+    <pre id="result"></pre>
+
+    <script>
+        function login() {
+            // Редірект на бекенд, який перекине на IAM
+            window.location.href = "https://localhost/login";
+        }
+
+        async function getUserInfo() {
+            try {
+                // Запит на бекенд (кукі підтягнуться автоматично)
+                const response = await fetch("https://localhost/user-info");
+                if (response.status === 401) {
+                    document.getElementById("result").innerText = "Помилка 401: Unauthorized (Токен відсутній або невалідний)";
+                } else {
+                    const data = await response.json();
+                    document.getElementById("result").innerText = JSON.stringify(data, null, 2);
+                }
+            } catch (e) {
+                console.error("Помилка запиту", e);
+            }
+        }
+    </script>
+</body>
+</html>

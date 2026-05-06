@@ -1,0 +1,9 @@
+.idea/
+
+mysql_data/
+
+*.log
+*.sock
+
+venv/
+__pycache__/

@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  db:
+    image: mysql:8.0
+    container_name: casdoor-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: casdoor
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  casdoor:
+    image: casbin/casdoor:latest
+    container_name: casdoor
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./casdoor_data:/usr/casdoor/data
+      - ./app.conf:/conf/app.conf
+  nginx:
+    image: nginx:latest
+    container_name: reverse-proxy
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx-selfsigned.crt:/etc/ssl/certs/nginx-selfsigned.crt
+      - ./nginx-selfsigned.key:/etc/ssl/private/nginx-selfsigned.key
+    depends_on:
+      - casdoor
